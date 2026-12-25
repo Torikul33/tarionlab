@@ -1,0 +1,78 @@
+name: Deploy TariON Core Website
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "26"
+          package-manager-cache: false
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Core dependencies
+        run: npm ci --prefix core
+      - name: Build website
+        env:
+          CORE_FILE: ":memory:"
+          CORE_DATABASE_URL: ""
+        run: npm run build
+      - name: Verify Astro output and reserve dist for the full Pages export
+        run: |
+          test -s dist/index.html
+          mv dist "$RUNNER_TEMP/astro-preview"
+      - name: Build TariON static website
+        id: build
+        run: npm run build:pages
+      - name: Stage only the generated Pages files in a new dist directory
+        env:
+          EXPORT_DIR: ${{ steps.build.outputs.site }}
+        run: |
+          test -s "$EXPORT_DIR/index.html"
+          mkdir dist
+          cp -R "$EXPORT_DIR/." dist/
+      - name: Verify the exact publication directory
+        env:
+          PAGES_TEST_DIR: dist
+        run: |
+          npm run test:pages
+          node core/pages-browser.mjs
+      - name: Test Core with an in-memory database
+        run: TARION_BUILD_DIR="$(cat .pages-build/latest)/rendered" npm --prefix core test
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4
