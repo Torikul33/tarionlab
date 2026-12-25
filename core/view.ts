@@ -64,9 +64,17 @@ export function filter(
 ) {
   return `<select aria-label="${label}" name="${name}"><option value="">${label}</option>${values.map((x) => `<option ${value === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>`;
 }
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+// Astro bundles this module. Resolve from the root build or the Core server's cwd.
+const publicDir = existsSync(resolve("core", "package.json"))
+  ? resolve("core", "public")
+  : resolve("public");
+const panelCss = readFileSync(resolve(publicDir, "style.css"), "utf8");
+const panelScript = readFileSync(resolve(publicDir, "ui.js"), "utf8");
 export const shell = () =>
-  readFileSync("../dist/products/core/index.html", "utf8").replace(
+  readFileSync((process.env.TARION_BUILD_DIR || "../dist")+"/products/core/index.html", "utf8").replace(
     / media="print" onload="[^"]+"/,
     "",
   );
@@ -74,7 +82,7 @@ export function embed(body: string) {
   const routed = body
     .replaceAll('href="/software"', 'href="/index.html#business-modules"')
     .replace(/(href|action|src)="\//g, '$1="/products/core/');
-  return `<div id="core-panel"><template shadowrootmode="open"><style>${readFileSync(new URL("public/style.css", import.meta.url), "utf8")}</style>${routed}</template></div><script type="module">${readFileSync(new URL("public/ui.js", import.meta.url), "utf8")}</script>`;
+  return `<div id="core-panel"><template shadowrootmode="open"><style>${panelCss}</style>${routed}</template></div><script type="module">${panelScript}</script>`;
 }
 export function page(
   title: string,

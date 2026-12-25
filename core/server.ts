@@ -23,7 +23,8 @@ import { sales } from "./sales.ts";
 await migrate();
 export const app = express();
 const core = express.Router();
-const corporatePaths = globSync("**/index.html", { cwd: "../dist" })
+const siteDir = process.env.TARION_BUILD_DIR || "../dist";
+const corporatePaths = globSync("**/index.html", { cwd: siteDir })
   .map((file) => "/" + file.replaceAll("\\", "/"))
   .filter(
     (file) =>
@@ -55,7 +56,7 @@ core.use((req, res, next) => {
   next();
 });
 app.use("/products/core", core);
-app.use(express.static("../dist"));
+app.use(express.static(siteDir));
 const scripts = Array.from(
   shell().matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g),
   (m) =>

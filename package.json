@@ -1,1 +1,13 @@
-{"type":"module","scripts":{"dev":"astro dev","build":"astro build","preview":"astro preview","local":"node build.ts","start":"node build.ts && npm --prefix core start"},"dependencies":{"astro":"^6.0.0"}}
+{
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "local": "node build.ts",
+    "start": "node build.ts && npm --prefix core start",
+    "build:pages": "node pages/build.ts",
+    "test:pages": "node pages/check.ts"
+  },
+  "dependencies": {"astro":"^6.0.0"}
+}
