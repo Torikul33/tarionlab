@@ -1,0 +1,13 @@
+node_modules/
+dist/
+backups/
+chrome390/
+chrome1440/
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+*.zip
+*.sha256

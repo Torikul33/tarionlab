@@ -1,0 +1,2 @@
+import {robots} from '../seo.ts'
+export function GET(){return new Response(robots,{headers:{'Content-Type':'text/plain; charset=utf-8'}})}

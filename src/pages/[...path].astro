@@ -1,0 +1,6 @@
+---
+import {pages,render} from '../site.ts'
+import {modulePages} from '../module-pages.ts'
+export function getStaticPaths(){return [...Object.keys(pages).map(path=>({params:{path:path||undefined}})),...modulePages().map(({path,html})=>({params:{path},props:{html}}))]}
+---
+<Fragment set:html={Astro.props.html??render(Astro.params.path||'')}/>

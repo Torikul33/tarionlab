@@ -1,0 +1,1 @@
+{"type":"module","scripts":{"dev":"astro dev","build":"astro build","preview":"astro preview","local":"node build.ts","start":"node build.ts && npm --prefix core start"},"dependencies":{"astro":"^6.0.0"}}

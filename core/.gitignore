@@ -1,0 +1,6 @@
+node_modules/
+*.sqlite*
+uploads/
+.env*
+check.png
+preview.png

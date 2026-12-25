@@ -1,0 +1,182 @@
+#task-finder {
+  margin: 26px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #ffffff10;
+  color: #9be8ff;
+  border: 1px solid #b9dfff57;
+  border-radius: 17px;
+  padding: 7px 8px 7px 18px;
+  max-width: 480px;
+  box-shadow: 0 12px 34px #03082330;
+}
+#task-finder:focus-within {
+  border-color: #95eaff;
+  box-shadow: 0 0 0 3px #95eaff25;
+}
+#task-finder input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 16px;
+  border: 0;
+  outline: none;
+  color: white;
+  background: transparent;
+}
+#task-finder input::placeholder {
+  color: #d1ddf8;
+}
+#task-finder button {
+  display: grid;
+  place-items: center;
+  background: #95eaff;
+  color: #04173f;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  width: 44px;
+  height: 44px;
+  font-size: 24px;
+}
+#task-finder button:hover {
+  background: white;
+}
+.task-examples {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #a8badc;
+  margin-bottom: 22px;
+}
+.task-examples button {
+  cursor: pointer;
+  background: none;
+  border: none;
+  font: inherit;
+  color: #d9eeff;
+  padding: 4px 0;
+  border-bottom: 1px solid #abcaff66;
+}
+.task-examples button:hover {
+  color: #95eaff;
+}
+header dialog {
+  border-radius: 24px;
+  padding: 24px;
+  width: min(94%, 704px);
+  max-height: 88dvh;
+  box-shadow: 0 30px 120px #08173150;
+  background: #fff;
+}
+header dialog::backdrop {
+  background: #07183199;
+  backdrop-filter: blur(6px);
+}
+header dialog .row strong {
+  font-size: 24px;
+  letter-spacing: -0.04em;
+}
+header dialog input {
+  border: 1px solid #cad5e6;
+  border-radius: 13px;
+  background: #f7faff;
+  color: #101c31;
+  font-size: 16px;
+}
+header dialog input:focus {
+  outline: 2px solid #0064e0;
+  outline-offset: 1px;
+}
+#guided:not([hidden]) {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 6px 0 12px;
+}
+#guided button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 24px;
+  background: #eef5ff;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #124eb1;
+  font-weight: 650;
+}
+#guided button:hover {
+  background: #dceeff;
+}
+#finder-status {
+  font-size: 13px;
+  color: #526480;
+  padding: 10px 0;
+  border-bottom: 1px solid #e4eaf4;
+}
+#results {
+  max-height: 42dvh;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+#results a:not([hidden]) {
+  border-bottom: 1px solid #ebeff6;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.5;
+  border-radius: 9px;
+  position: relative;
+  padding: 14px 40px 14px 12px;
+  white-space: normal;
+}
+#results a::before {
+  content: "↗";
+  position: absolute;
+  right: 14px;
+  color: #0064e0;
+}
+#results a[data-hint]::after {
+  content: attr(data-hint);
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #475467;
+}
+#results a:focus-visible {
+  outline-offset: -3px;
+  background: #eff6ff;
+}
+#results p {
+  font-size: 15px;
+  padding: 18px 0;
+}
+@media (max-width: 620px) {
+  header dialog {
+    padding: 14px;
+    border-radius: 18px;
+  }
+  #task-finder {
+    gap: 8px;
+    padding-left: 12px;
+  }
+  #task-finder input {
+    font-size: 15px;
+  }
+  #task-finder svg {
+    width: 17px;
+  }
+  .task-examples {
+    font-size: 12px;
+    gap: 8px;
+  }
+  #results a:not([hidden]) {
+    padding-left: 6px;
+    font-size: 14px;
+  }
+  #guided button {
+    font-size: 12px;
+  }
+}
