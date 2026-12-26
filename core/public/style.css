@@ -604,7 +604,7 @@ textarea {
   letter-spacing: -0.048em;
   margin: 10px 0 16px;
 }
-#catalog > .bar {
+#full-catalog > .bar {
   gap: 14px;
   margin: 32px 0 20px;
 }
@@ -1026,6 +1026,16 @@ textarea {
   height: 26px;
   stroke-width: 1.8;
 }
+.ecosystem-tile {
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+.ecosystem-tile .ecosystem-logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 0;
+}
 .core-count {
   font-size: 13px;
   font-weight: 600;
@@ -1092,6 +1102,10 @@ textarea {
   stroke-width: 1.35;
   color: #acffff;
 }
+.core-emblem .ecosystem-logo {
+  width: 60%;
+  height: 60%;
+}
 .core-body {
   padding: 60px 0 88px;
 }
@@ -1144,6 +1158,11 @@ textarea {
 }
 .core-body aside svg {
   color: var(--blue);
+  flex: none;
+}
+.core-body aside .ecosystem-logo {
+  width: 28px;
+  height: 28px;
   flex: none;
 }
 .core-body aside svg:last-child {
@@ -1207,6 +1226,10 @@ textarea {
   .core-icon {
     width: 42px;
     height: 42px;
+  }
+  .core-icon.ecosystem-tile .ecosystem-logo {
+    width: 34px;
+    height: 34px;
   }
   .shortcuts {
     gap: 14px;
@@ -1325,3 +1348,6 @@ textarea {
     row-gap: 10px;
   }
 }
+
+#catalog:has(> #full-catalog) {padding: 0;}
+#full-catalog {margin: 0; padding: 0; background: transparent; border: 0;}

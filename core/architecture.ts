@@ -2,13 +2,14 @@ import {
   esc,
   icon,
   page,
-  tile,
+  publicSuiteDescription,
+
   badge,
   type Catalog,
   type Row,
 } from "./view.ts";
 
-import { corePage } from "./business.ts";
+import { corePage, moduleTile } from "./business.ts";
 type Segment = {
   name: string;
   description: string;
@@ -285,14 +286,14 @@ export function segmentPage(s: Segment, c: Catalog, template?: string) {
                 (l) => l.suite_id === suite.id && l.application_id === app.id,
               ),
             );
-            return `<article><h3>${esc(suite.name)}</h3><p>${esc(suite.description)}</p>${members.map((m) => `<a class="link" href="/modules/${encodeURIComponent(m.slug)}/index.html">${esc(m.name)} →</a>`).join("")}</article>`;
+            return `<article><h3>${esc(suite.name)}</h3><p>${esc(publicSuiteDescription(suite.description))}</p>${members.map((m) => `<a class="link" href="/modules/${encodeURIComponent(m.slug)}/index.html">${esc(m.name)} →</a>`).join("")}</article>`;
           })
           .join("")
       : null;
   const cards = apps
     .map(
       (a) =>
-        `<article><div class="row">${tile(a)}${badge(a)}</div><h3>${esc(a.name)}</h3><p>${esc(a.description)}</p><a class="link" href="/modules/${encodeURIComponent(a.slug)}/index.html">Explore features ${icon("ArrowRight")}</a></article>`,
+        `<article><div class="row">${moduleTile(a)}${badge(a)}</div><h3>${esc(a.name)}</h3><p>${esc(a.description)}</p><a class="link" href="/modules/${encodeURIComponent(a.slug)}/index.html">Explore features ${icon("ArrowRight")}</a></article>`,
     )
     .join("");
   return page(

@@ -1,0 +1,21 @@
+.flow-master{display:flex;align-items:center;justify-content:center}
+.flow-master img{display:block;width:min(100%,380px);height:auto}
+.flow-module-grid details{transition:border-color .2s,background-color .2s}
+.flow-module-grid details:hover{border-color:#95b9eb}
+@media(max-width:600px){.flow-master img{width:min(100%,280px)}}
+@media(prefers-reduced-motion:reduce){.flow-module-grid details{transition:none}}
+@media(prefers-color-scheme:dark){
+  .flow-product{background:#040921;color:#edf4ff;--ink:#95eaff}
+  .flow-product :is(.flow-modules,.features,.answers,.closing) p{color:#d0dded}
+  .flow-product .flow-module-grid details{background:#111e33;border-color:#34455e}
+  .flow-product .flow-module-grid details:hover{border-color:#95eaff}
+  .flow-product .flow-module-grid ul{color:#d0dded}
+  .flow-product .stages button{background:#111e33;color:#edf4ff;border-color:#34455e}
+  .flow-product .stages button:hover,.flow-product .stages [aria-pressed=true]{background:#1b3153;color:#fff;border-color:#95eaff}
+  .flow-product .screen{background:#132849}
+  .flow-product .panel{background:#f7faff}
+  .flow-product .panel p{color:#475467}
+  .flow-product .features{background:#0b1730}
+  .flow-product .features .grid>div{background:#111e33;border-color:#34455e;box-shadow:none}
+  .flow-product .answers,.flow-product .answers details,.flow-product .closing+.closing{border-color:#34455e}
+}

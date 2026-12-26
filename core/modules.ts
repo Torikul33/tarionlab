@@ -7,13 +7,13 @@ import {
   cores,
   primaryCore,
 } from "./architecture.ts";
-import { coreDirectory } from "./business.ts";
+import { coreDirectory, moduleTile } from "./business.ts";
 import {
   esc,
   icon,
   filter,
-  statuses,
-  tile,
+  publicStatuses,
+
   badge,
   embed,
   type Catalog,
@@ -49,10 +49,10 @@ function offerings(c: Catalog) {
  </section>
  <section aria-labelledby="product-editions">
  <h2 class="offering" id="product-editions" tabindex="-1">Product editions</h2>
- <p>Compare planned options for a single workflow, a team or an entire organization.</p>
+ <p>Compare options coming soon for a single workflow, a team or an entire organization.</p>
  <div class="edition-list">${editions.map((s, i) => `<a href="${segmentLink(s)}"><span class="core-icon">${icon(packages[i])}</span><h3>${esc(s.name)}</h3><p>${esc(s.description)}</p><span class="link">Explore edition ${icon("ArrowRight")}</span></a>`).join("")}</div>
  </section>
- <section class="demo-band"><div><h3>Request a demo</h3><p>Tell us which workflow you’d like to see. Demo availability is not yet confirmed.</p></div><a class="btn" href="/request-demo">Request a demo ${icon("ArrowRight")}</a></section>`;
+`;
 }
 export function businessModules(c: Catalog) {
   const cards = c.applications
@@ -69,12 +69,14 @@ export function businessModules(c: Catalog) {
           ...g.items.flatMap((f) => [f.name, f.description]),
         ]),
       ]);
-      return `<article data-featured="${a.featured}" data-search="${esc([a.benefits, ...keywords].join(" ").toLowerCase())}"><div class="row">${tile(a)}${badge(a)}</div>
+      return `<article data-featured="${a.featured}" data-search="${esc([a.benefits, ...keywords].join(" ").toLowerCase())}"><div class="row">${moduleTile(a)}${badge(a)}</div>
  <h3>${name}</h3><span class="category">${esc(category?.name)}</span><p>${esc(a.description)}</p>
  <a class="link" href="${moduleLink(a)}" aria-label="Explore ${name} features">Explore features ${icon("ArrowRight")}</a></article>`;
     })
     .join("");
-  return embed(`<section id="catalog" class="wrap">${coreDirectory(c)}
+  return embed(`<section id="catalog" class="wrap">
+ <div id="full-catalog">
+ ${coreDirectory(c)}
  <h2 id="module-directory" tabindex="-1">Module directory</h2>
  <div class="bar"><label class="search">${icon("Search")}<input type="search" name="q" aria-label="Search modules and features" placeholder="Search modules or features…"></label>
  <div class="filters"><button name="featured" aria-pressed="false">${icon("Star")} Featured</button>${filter(
@@ -91,9 +93,10 @@ export function businessModules(c: Catalog) {
      ]),
    ],
    "",
- )}${filter("status", "All statuses", statuses, "")}</div></div>
+ )}${filter("status", "All statuses", publicStatuses, "")}</div></div>
  <div class="row tools"><strong aria-live="polite"><b id="count">${c.applications.length}</b> Modules</strong></div>
  <div class="grid">${cards}</div><p id="empty" hidden>No matching modules. <button>Clear filters</button></p>
  <button id="more" hidden></button>
- ${offerings(c)}</section>`);
+ ${offerings(c)}</div>
+</section>`);
 }

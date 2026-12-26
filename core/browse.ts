@@ -1,6 +1,7 @@
 import {
   esc,
   filter,
+  publicStatus,
   url,
   SoftwareGrid,
   type Catalog,
@@ -27,7 +28,7 @@ export function search(c: Catalog, q: Record<string, string>) {
     (a) =>
       (!term || match(a) || apps.has(a.id)) &&
       (!q.featured || a.featured) &&
-      (!q.status || a.status === q.status) &&
+      (!q.status || a.status === q.status || (q.status === "Coming Soon" && publicStatus(a.status) === q.status)) &&
       (!q.category ||
         c.categories.some(
           (k) => k.id === a.category_id && k.name === q.category,
@@ -49,7 +50,7 @@ export function compare(c: Catalog, q: Record<string, string>) {
           ),
         )
       : c.modules.filter((m) => m.application_id === a.id);
-    return `<article><select name="${key}" aria-label="Choice ${i + 1}">${options.map((x) => `<option value="${x.slug}" ${x === a ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select><h3>${esc(a.name)}</h3><p>${esc(a.status)} · ${items.length} ${c.suites.includes(a) ? "modules" : "capabilities"}</p>${items.map((m) => `<div>${esc(m.name)}</div>`).join("")}<a class="link" href="${c.suites.includes(a) ? "/pricing" : url(a)}">View details</a></article>`;
+    return `<article><select name="${key}" aria-label="Choice ${i + 1}">${options.map((x) => `<option value="${x.slug}" ${x === a ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select><h3>${esc(a.name)}</h3><p>${esc(publicStatus(a.status))} · ${items.length} ${c.suites.includes(a) ? "modules" : "capabilities"}</p>${items.map((m) => `<div>${esc(m.name)}</div>`).join("")}<a class="link" href="${c.suites.includes(a) ? "/pricing" : url(a)}">View details</a></article>`;
   });
   return `<h1>Compare modules and suites</h1><form><div class="trio">${cols.join("")}</div><button class="btn">Compare selections</button></form>`;
 }

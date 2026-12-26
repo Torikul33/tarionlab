@@ -8,13 +8,13 @@ Core:[
 'Can each department see a different view?|The plan includes role-based dashboards. A buyer could see supplier lead times while finance reviews costs and receivables. Exact permissions still need testing.',
 'Will Core support Saudi e-invoicing?|ZATCA integration is a development goal. Compliance and production readiness have yet to be verified.','Flow'],
 Synapse:[
-'Managers, project leads and professionals who work with notes and documents',
-'Selected context|Choose the meeting notes or project brief the assistant should use. Keep unrelated material outside the request.',
-'Decision summaries|Separate decisions from open questions and flag missing owners or dates so the team can resolve them.',
-'Human review|Edit suggested tasks and draft replies before acting on them. Keep approval with the person responsible for the work.',
-'A project kickoff|A meeting ends with a delivery date, a request for drawings and an unresolved site visit. Synapse would turn the notes into a short action list and leave the site visit date open for confirmation.',
-'Will it work offline?|Local processing is a design priority. Supported models, hardware requirements and offline capabilities are still being evaluated.',
-'Will it send messages automatically?|The proposed workflow ends with a draft for review. Automatic sending is outside this example.','Flow'],
+'People who write emails, reports and notes throughout the day',
+'Dictation|Use a shortcut to start speaking without leaving your Windows app.',
+'Writing style|Choose professional wording for a client email or a casual tone for a quick note.',
+'Custom vocabulary|Add names and specialist terms you use often.',
+'A field report|After a site visit, an engineer dictates observations into a report and checks the equipment names before sharing it.',
+'Which platform comes first?|The first release is intended for Windows desktop. Availability and release dates are unconfirmed.',
+'Will Synapse send my email?|In this example, Synapse prepares the text. You review it and decide when to send.','Flow'],
 Life:[
 'Individuals and families managing household schedules, records and budgets',
 'Renewals and reminders|Track subscriptions, insurance and document expiry dates. Choose how early to receive a reminder for each item.',
@@ -29,7 +29,7 @@ Nexus:[
 'Configuration review|Compare current and proposed settings side by side. Highlight changes that could interrupt access or affect connected users.',
 'Recovery planning|Prepare a backup and review device-specific recovery steps. Record the outcome and time of each approved change.',
 'Preparing a guest network|An engineer selects a branch switch, checks the intended guest VLAN and reviews the affected ports. Before scheduling the change, the engineer confirms how to restore the previous settings.',
-'Which vendors are planned?|Cisco, Juniper, HPE, Sophos and Fortinet are candidates. Compatibility depends on model and firmware testing.',
+'Which vendors are being considered?|Cisco, Juniper, HPE, Sophos and Fortinet are candidates. Compatibility depends on model and firmware testing.',
 'How does Nexus differ from Pulse?|Nexus focuses on preparing and reviewing changes. Pulse focuses on observing service health before and after a change.','Pulse'],
 Pulse:[
 'IT operations teams, network support staff and service desk managers',
@@ -46,7 +46,7 @@ Flow:[
 'Recipient checks|Review To, CC and BCC fields and confirm that the right attachment is included before sending.',
 'Following up on a quotation|An account manager selects a quotation number and project name, drafts a short follow-up and checks the offer expiry date. The final review catches a missing attachment before the message leaves the team.',
 'Which mail providers will work?|Provider support and mailbox permissions are still being evaluated. This preview has no mailbox connection.',
-'How is Flow different from Synapse?|Flow focuses on email preparation. Synapse covers broader tasks such as extracting decisions from project notes.','Synapse'],
+'How is Flow different from Synapse?|Flow will focus on email accounts, provider management and productivity. Synapse focuses on voice and broader everyday workflows. Both are coming soon.','Synapse'],
 Aura:[
 'Hotel spas, wellness centers, concierges and reception teams',
 'Guest booking|Let residents and day guests explore treatments and request a time. Plan confirmations and reminders in English and Arabic.',
@@ -59,7 +59,7 @@ Aura:[
 export function more(name:string,link:(s:string)=>string){
  const data=details[name],next=data[7]
  const [title,story]=data[4].split('|')
- return `<section class="features"><div class="wrap"><small>Planned features</small><h2>What ${name} could help you do</h2><p>Designed for ${data[0].replace(/^[A-Z](?=[a-z])/,letter=>letter.toLowerCase())}.</p><div class="grid">${data.slice(1,4).map((v,i)=>{const [h,t]=v.split('|');return '<div><span>0'+(i+1)+'</span><h3>'+h+'</h3><p>'+t+'</p></div>'}).join('')}</div></div></section>
+ return `<section class="features"><div class="wrap"><small>Coming soon</small><h2>What ${name} could help you do</h2><p>Designed for ${data[0].replace(/^[A-Z](?=[a-z])/,letter=>letter.toLowerCase())}.</p><div class="grid">${data.slice(1,4).map((v,i)=>{const [h,t]=v.split('|');return '<div><span>0'+(i+1)+'</span><h3>'+h+'</h3><p>'+t+'</p></div>'}).join('')}</div></div></section>
  <section class="wrap answers"><div><small>Example workflow</small><h2>${title}</h2><p>${story}</p></div><div><h2>Common questions</h2>${data.slice(5,7).map(v=>{const [h,t]=v.split('|');return '<details><summary>'+h+'</summary><p>'+t+'</p></details>'}).join('')}<details><summary>Can I try TariON ${name}?</summary><p>This is a concept preview. Trial access, release dates and pricing are unconfirmed.</p></details></div></section>
  <section class="wrap closing"><a href="${link('products')}">← All products</a><a class="btn" href="${link('products/'+next.toLowerCase())}">Explore TariON ${next} →</a></section>`
 }

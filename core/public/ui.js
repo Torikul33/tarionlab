@@ -70,7 +70,7 @@ if (panel) {
   if (saved) {
     input.value = saved.q;
     category.value = saved.category;
-    status.value = saved.status;
+    status.value = saved.status === "Planned" ? "Coming Soon" : saved.status;
     featured.ariaPressed = saved.featured;
   }
   catalogState = () => ({
@@ -91,9 +91,9 @@ if (panel) {
       const match =
         (!star || card.dataset.featured === "1") &&
         (!category.value ||
-          category.value === card.querySelector(".category").textContent) &&
+          category.value === window.tarionLocale.originalText(card.querySelector(".category"))) &&
         (!status.value ||
-          status.value === card.querySelector("small").textContent) &&
+          status.value === window.tarionLocale.originalText(card.querySelector("small"))) &&
         (!term ||
           card.dataset.search.includes(term) ||
           card.textContent.toLowerCase().includes(term) ||
@@ -208,10 +208,9 @@ if (panel) {
         "#product-editions",
         "#module-directory",
       ].includes(location.hash)
-    )
-      panel
-        .querySelector(location.hash)
-        .scrollIntoView({ behavior: "instant" });
+    ) {
+      panel.querySelector(location.hash).scrollIntoView({ behavior: "instant" });
+    }
   }
   window.addEventListener("hashchange", followSection);
   if (!saved) requestAnimationFrame(followSection);

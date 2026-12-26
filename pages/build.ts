@@ -2,9 +2,9 @@ import {
   mkdirSync,
   mkdtempSync,
   writeFileSync,
-  readFileSync,
   copyFileSync,
   appendFileSync,
+  cpSync,
 } from "node:fs";
 import { resolve, dirname, relative } from "node:path";
 import { once } from "node:events";
@@ -26,11 +26,10 @@ await import("../build.ts");
 const { pages } = await import("../src/site.ts");
 const { modulePages } = await import("../src/module-pages.ts");
 const { coreDescriptions } = await import("../src/seo.ts");
-const { compare } = await import("../core/browse.ts");
+const { staticPreview } = await import("./preview.ts");
 const { app } = await import("../core/server.ts");
 const { catalog } = await import("../core/db.ts");
 const data = await catalog();
-const browserScript = readFileSync("pages/static.js", "utf8");
 const paths = new Set(Object.keys(pages).map((p) => (p ? "/" + p + "/" : "/")));
 for (const { path } of modulePages()) paths.add("/" + path + "/");
 for (const path of Object.keys(coreDescriptions))
@@ -52,7 +51,7 @@ function dest(name: string) {
 function transform(html: string, path: string) {
   // Directory URLs must include the final slash before hashes and query strings.
   html = html
-    .replace(/(href|src|action)="\/(?!\/)([^"?#]*)/g, (_, attr, p) => {
+    .replace(/(href|src|srcset|action)="\/(?!\/)([^"?#]*)/g, (_, attr, p) => {
       const url = "/" + p;
       return attr + '="' + prefix + url + (paths.has(url + "/") ? "/" : "");
     })
@@ -75,48 +74,12 @@ function transform(html: string, path: string) {
       "<h2>Core enquiry drafts</h2><p>On this static preview, requests are prepared in your browser. Nothing is submitted or saved to a sales inbox.</p>",
     );
   }
-  if (path.endsWith("/compare/")) {
-    const choices = Object.fromEntries(
-      [...data.applications, ...data.suites].map((item) => [
-        item.slug,
-        compare(data, { a: item.slug }).match(/<article>.*?<\/article>/s)![0],
-      ]),
-    );
-    for (const key in choices)
-      choices[key] = choices[key].replace(
-        /href="(\/[^"]+)"/g,
-        (_, p) => 'href="' + prefix + "/products/core" + p + '/"',
-      );
-    choices[""] = compare(data, { c: "" }).match(
-      /<article><label>.*?<\/article>/s,
-    )![0];
-    const json = JSON.stringify(choices).replaceAll("<", "\\u003c");
-    html = html.replace(
-      "</body>",
-      () =>
-        `<script type="application/json" id="options">${json}</script></body>`,
-    );
-  }
-  if (
-    ["/products/core/request-demo/", "/products/core/contact/"].includes(path)
-  ) {
-    html = html
-      .replace(
-        /<form class="panel" method="post"><p>.*?<\/p>/,
-        '<form class="panel" id="draft"><p>Static preview. Copy this draft for your records. No request will be sent.</p>',
-      )
-      .replace(
-        '<button class="btn">Submit request</button>',
-        '<button type="button" class="btn">Copy draft</button><p role="status"></p>',
-      )
-      .replace(/name="(name|email|message|product)"/g, 'data-field="$1"');
-  }
-  if (html.includes('id="draft"') || html.includes('id="options"'))
-    html = html.replace(
-      "</body>",
-      () => '<script type="module">' + browserScript + "</script></body>",
-    );
-  return html;
+  return staticPreview(
+    html,
+    path.startsWith("/products/core/") ? path.slice("/products/core".length).replace(/\/$/, "") : path,
+    data,
+    prefix + "/products/core",
+  );
 }
 const server = app.listen(0, "127.0.0.1");
 await once(server, "listening");
@@ -167,11 +130,51 @@ try {
     "TariON_Lab_full_light.svg",
     "TariON_Lab_wordmark_light.svg",
     "TO_Symbol_universal.svg",
+    "Core_Symbol_Light.svg",
+    "Life_Symbol_Light.svg",
+    "Life_Symbol_Light_1024.png",
+    "Life_Logo_Dark.svg",
+    "Life_Logo_Dark_4K_Transparent.png",
+    "Nexus_V2_Symbol_Light.svg",
+    "Nexus_V2_Symbol_Light_1024.png",
+    "Nexus_V2_Symbol_Dark.svg",
+    "Nexus_V2_Symbol_Dark_1024.png",
+    "Nexus_V2_Logo_Dark.svg",
+    "Nexus_V2_Logo_Dark_4K_Transparent.png",
+    "Pulse_Symbol_Light.svg",
+    "Pulse_Symbol_Light_1024.png",
+    "Pulse_Symbol_Dark.svg",
+    "Pulse_Symbol_Dark_1024.png",
+    "Pulse_Logo_Dark.svg",
+    "Pulse_Logo_Dark_4K_Transparent.png",
+    "Flow_Logo_Light.svg",
+    "Flow_Logo_Light_4K_Transparent.png",
+    "Flow_Logo_Dark.svg",
+    "Flow_Logo_Dark_4K_Transparent.png",
+    "Flow_Symbol_Light.svg",
+    "Flow_Symbol_Light_1024.png",
+    "Flow_Symbol_Dark.svg",
+    "Flow_Symbol_Dark_1024.png",
+    "Flow_Favicon_32.png",
+    "Flow_favicon.ico",
+    "Aura_Logo_Light.svg",
+    "Aura_Logo_Light_Transparent.png",
+    "Aura_Symbol_Light.svg",
+    "Aura_Symbol_Light_1024.png",
+    "Aura_Favicon_32.png",
+    "Aura_favicon.ico",
+    "Synapse_Logo_Dark.svg",
+    "Synapse_Logo_Dark_4K_Transparent.png",
+    "Synapse_Symbol_Light.svg",
+    "Synapse_Symbol_Light_1024.png",
     "apple-touch-icon.png",
     "favicon-32x32.png",
     "favicon.ico",
   ])
     copyFileSync("public/brand/" + file, dest("brand/" + file));
+  cpSync("public/products/core/ecosystem", dest("products/core/ecosystem"), {
+    recursive: true,
+  });
   const fonts = "core/node_modules/@fontsource-variable/plus-jakarta-sans/";
   copyFileSync(
     fonts + "files/plus-jakarta-sans-latin-wght-normal.woff2",

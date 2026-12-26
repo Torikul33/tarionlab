@@ -39,9 +39,27 @@ export function icon(name: string) {
     )
     .join("")}</svg>`;
 }
-export const tile = (a: Row) =>
-  `<span class="tile ${esc(a.category_id)}">${a.asset ? `<img alt="" src="/media/${esc(a.asset)}">` : icon(a.icon)}</span>`;
-export const badge = (a: Row) => `<small>${esc(a.status)}</small>`;
+export const ecosystemLogo = (code: string, variant: "light" | "dark" = "light") =>
+  `<picture style="display:contents"><source type="image/svg+xml" srcset="/ecosystem/${esc(code)}-${variant}.svg"><img class="ecosystem-logo" src="/ecosystem/${esc(code)}-${variant}.png" alt="" aria-hidden="true"></picture>`;
+
+const subsystemModules: Record<string, string> = {
+  invoice: "bc01-inv",
+  inventory: "bc04-stk",
+  payroll: "bc05-pay",
+  attendance: "bc05-att",
+  desk: "bc08-hlp",
+};
+export function subsystemLogo(a: Row) {
+  const code = subsystemModules[a.slug];
+  return code ? ecosystemLogo(code) : "";
+}
+export const tile = (a: Row, parentLogo?: string) =>
+  `<span class="tile ${esc(a.category_id)}${subsystemModules[a.slug] || parentLogo ? " ecosystem-tile" : ""}">${subsystemLogo(a) || (parentLogo ? ecosystemLogo(parentLogo) : a.asset ? `<img alt="" src="/media/${esc(a.asset)}">` : icon(a.icon))}</span>`;
+export const publicStatus = (status: string) =>
+  status === "Planned" ? "Coming Soon" : status;
+export const publicSuiteDescription = (description: string) =>
+  description.replace(/^Planned package for (.+) teams\.$/, "Package for $1 teams. Coming soon.");
+export const badge = (a: Row) => `<small>${esc(publicStatus(a.status))}</small>`;
 export const url = (a: Row) => "/software/" + encodeURIComponent(a.slug);
 export function SoftwareCard(a: Row, c: Catalog) {
   const category = c.categories.find((x) => x.id === a.category_id);
@@ -56,6 +74,7 @@ export const statuses = [
   "Available",
   "Coming Soon",
 ];
+export const publicStatuses = [...new Set(statuses.map(publicStatus))];
 export function filter(
   name: string,
   label: string,
@@ -71,17 +90,17 @@ import { resolve } from "node:path";
 const publicDir = existsSync(resolve("core", "package.json"))
   ? resolve("core", "public")
   : resolve("public");
-const panelCss = readFileSync(resolve(publicDir, "style.css"), "utf8");
-const panelScript = readFileSync(resolve(publicDir, "ui.js"), "utf8");
 export const shell = () =>
   readFileSync((process.env.TARION_BUILD_DIR || "../dist")+"/products/core/index.html", "utf8").replace(
     / media="print" onload="[^"]+"/,
     "",
   );
 export function embed(body: string) {
+  const panelCss = readFileSync(resolve(publicDir, "style.css"), "utf8");
+  const panelScript = readFileSync(resolve(publicDir, "ui.js"), "utf8");
   const routed = body
     .replaceAll('href="/software"', 'href="/index.html#business-modules"')
-    .replace(/(href|action|src)="\//g, '$1="/products/core/');
+    .replace(/(href|action|src|srcset)="\//g, '$1="/products/core/');
   return `<div id="core-panel"><template shadowrootmode="open"><style>${panelCss}</style>${routed}</template></div><script type="module">${panelScript}</script>`;
 }
 export function page(

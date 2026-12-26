@@ -13,13 +13,13 @@ const escape = (value: string) =>
     .replaceAll("'", "&#39;");
 export const coreDescriptions: Record<string, string> = {
   "/about":
-    "Discover how TariON Core groups planned ERP modules for sales, finance, operations and service teams.",
+    "Discover TariON Core ERP modules coming soon for sales, finance, operations and service teams.",
   "/solutions":
     "Browse industry solutions for TariON Core and see suggested modules for construction, retail, logistics, professional services and more.",
   "/compare":
-    "Compare the planned capabilities of TariON Core modules and see which modules are included in each business suite.",
+    "Compare TariON Core capabilities coming soon and see which modules are included in each business suite.",
   "/pricing":
-    "Review planned TariON Core business suites and enterprise options. Contact sales for pricing and availability.",
+    "Review TariON Core business suites and enterprise options coming soon. Contact sales for pricing and availability.",
   "/contact":
     "Contact the TariON Core team about business requirements, module selection, pricing or availability.",
   "/request-demo":

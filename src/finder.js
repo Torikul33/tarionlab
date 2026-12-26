@@ -2,6 +2,12 @@
   const byId = (id) => document.getElementById(id);
   const box = document.querySelector("header dialog"),
     input = box.querySelector("input");
+  const coreRoot = new URL(
+    ".",
+    [...document.querySelectorAll("#mainnav a")].find((link) =>
+      /\/products\/core\/index\.html$/.test(link.pathname),
+    ).href,
+  ).pathname;
   const results = byId("results"),
     empty = results.querySelector("p"),
     guide = byId("guided"),
@@ -90,6 +96,7 @@
       "network configuration",
     ],
     "product-synapse": [
+      "voice intelligence", "dictation", "workflow automation", "speech to text",
       "meeting notes",
       "meeting summary",
       "summarize meeting",
@@ -111,7 +118,8 @@
     s
       .toLowerCase()
       .normalize("NFKD")
-      .replace(/[^a-z0-9]+/g, " ")
+      .replace(/\p{M}/gu, "")
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
       .trim();
   const words = (s) => normalize(s).split(" ").filter(Boolean);
   const stem = (w) =>
@@ -125,8 +133,8 @@
       type,
       summary,
       aliases,
-      title: tokenize(name),
-      tags: tokenize(type + " " + summary + " " + aliases.join(" ")),
+      title: tokenize(name + " " + window.tarionLocale.arabic(name)),
+      tags: tokenize(type + " " + summary + " " + aliases.join(" ") + " " + window.tarionLocale.arabic(type) + " " + window.tarionLocale.arabic(summary)),
       features: features.map((f) => ({
         ...f,
         title: tokenize(f.name),
@@ -136,7 +144,7 @@
     };
   }
   const base = [...results.querySelectorAll("a")].map((link) => {
-    const [name, type] = link.textContent.split(" · ");
+    const [name, type] = window.tarionLocale.originalText(link).split(" · ");
     const slug = link.pathname.split("/").at(-2);
     return entry(
       link,
@@ -156,7 +164,7 @@
     try {
       const lists = await Promise.all(
         ["module-index", "discovery"].map(async (endpoint) => {
-          const response = await fetch("/products/core/" + endpoint + ".json");
+          const response = await fetch(coreRoot + endpoint + ".json");
           if (!response.ok) throw Error("Catalog unavailable");
           return response.json();
         }),
@@ -164,7 +172,7 @@
       const extra = lists.flat().map((item) => {
         const link = document.createElement("a");
         link.href =
-          "/products/core/modules/" +
+          coreRoot + "modules/" +
           encodeURIComponent(item.slug) +
           "/index.html";
         const type = item.type || "TariON Core module";
@@ -189,7 +197,7 @@
         [
           "pricing",
           "Pricing and packages",
-          "Explore planned subscription options and business suites.",
+          "Explore subscription options and business suites coming soon.",
         ],
         [
           "compare",
@@ -203,7 +211,7 @@
         ],
       ]) {
         const link = document.createElement("a");
-        link.href = "/products/core/" + path;
+        link.href = coreRoot + path;
         link.textContent = name + " · TariON Core";
         extra.push(entry(link, name, "TariON Core", summary, ""));
       }
@@ -379,7 +387,7 @@
           b: picks[1].link.dataset.module,
           c: picks[2]?.link.dataset.module || "",
         });
-        link.href = "/products/core/compare?" + params;
+        link.href = coreRoot + "compare?" + params;
         link.textContent = "Compare " + picks.map((p) => p.name).join(" vs ");
         matches = [
           {
@@ -475,6 +483,6 @@
       open(hero.querySelector("input").value);
     };
     for (const btn of document.querySelectorAll(".task-examples button"))
-      btn.onclick = () => open(btn.textContent);
+      btn.onclick = () => open(window.tarionLocale.originalText(btn));
   }
 })();

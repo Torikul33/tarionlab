@@ -33,7 +33,7 @@ export function RelatedApplications(a: Row, c: Catalog) {
 }
 export const SoftwareDetailHero = (a: Row) =>
   `<div class="intro"><div class="row">${tile(a)}${badge(a)}</div><h1>${esc(a.name)}</h1><p>${esc(a.description)}</p><div class="filters"><a class="btn" href="/request-demo?app=${a.slug}">Request a demo</a><a href="/compare?a=${a.slug}">Compare</a></div></div>`;
-export function detail(a: Row, c: Catalog, features: boolean) {
+export function detail(a: Row, c: Catalog, features: boolean, template?: string) {
   const media = c.media.filter((m) => m.application_id === a.id && m.asset);
   const releases = c.releases.filter((m) => m.application_id === a.id);
   return page(
@@ -51,5 +51,6 @@ export function detail(a: Row, c: Catalog, features: boolean) {
  <a class="btn" href="/contact?app=${a.slug}">Contact sales</a></section>`,
     "/modules/" + encodeURIComponent(a.slug) + "/index.html",
     a.description,
+    template,
   );
 }

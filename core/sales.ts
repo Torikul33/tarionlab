@@ -2,7 +2,8 @@ import express from "express";
 import { randomUUID } from "node:crypto";
 import { rateLimit } from "express-rate-limit";
 import { catalog, query } from "./db.ts";
-import { esc, page } from "./view.ts";
+import { page } from "./view.ts";
+import { salesForm } from "./sales-view.ts";
 export const sales = express.Router();
 const paths = ["/contact", "/request-demo"];
 sales.get(paths, async (req, res) => {
@@ -10,12 +11,7 @@ sales.get(paths, async (req, res) => {
   res.send(
     page(
       title,
-      `<section class="wrap content"><h1>${title}</h1><form class="panel" method="post"><p>Your request will be saved for sales review. Demo availability is not yet confirmed. Please leave out sensitive information.</p>
- <label>Your name<input name="name" autocomplete="name" maxlength="100" required></label>
- <label>Email<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
- <label>Business module<select name="product"><option value="">General inquiry</option>${(await catalog()).applications.map((x) => `<option value="${x.slug}" ${req.query.app === x.slug ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
- <label>What would you like to discuss?<textarea name="message" rows="5" maxlength="2000" required></textarea></label>
- <button class="btn">Submit request</button></form></section>`,
+      salesForm(title, await catalog(), typeof req.query.app === "string" ? req.query.app : ""),
       req.path,
     ),
   );

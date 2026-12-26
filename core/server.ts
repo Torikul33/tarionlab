@@ -8,17 +8,17 @@ import { admin } from "./admin.ts";
 import { catalog, migrate } from "./db.ts";
 import { shell, page, SoftwareGrid, type Catalog, type Row } from "./view.ts";
 import { businessModules } from "./modules.ts";
-import { featurePage, sections } from "./feature-page.ts";
+import { featurePage } from "./feature-page.ts";
+import { discoveryIndex, moduleIndex } from "./search-index.ts";
 import {
   segments,
   segmentPage,
-  primaryCore,
   publishedIndustries,
   segmentLink,
 } from "./architecture.ts";
 import { compare } from "./browse.ts";
 import { detail } from "./detail.ts";
-import { solutions, pricing } from "./packages.ts";
+import { coreAbout, solutions, pricing } from "./packages.ts";
 import { sales } from "./sales.ts";
 await migrate();
 export const app = express();
@@ -91,38 +91,11 @@ core.get("/font.woff2", (_, res) =>
 core.use(sales);
 core.get("/module-index.json", async (_, res) => {
   const data = await catalog();
-  res.set("Cache-Control", "no-store").json(
-    data.applications.map((a) => ({
-      name: a.name,
-      slug: a.slug,
-      topics: data.modules
-        .filter((m) => m.application_id === a.id)
-        .map((m) => m.name)
-        .join(" "),
-      description: a.description,
-      status: a.status,
-      core: primaryCore(a)?.name,
-      features: sections(a, data).map((m) => ({
-        name: m.name,
-        slug: m.slug,
-        description: m.description,
-        terms: m.groups
-          .flatMap((g) => [g.name, ...g.items.map((f) => f.name)])
-          .join(" "),
-      })),
-    })),
-  );
+  res.set("Cache-Control", "no-store").json(moduleIndex(data));
 });
 core.get("/discovery.json", async (_, res) => {
   const data = await catalog();
-  res.set("Cache-Control", "no-store").json(
-    segments(data).map((s) => ({
-      name: s.name,
-      slug: s.slug,
-      type: s.layer,
-      description: s.description,
-    })),
-  );
+  res.set("Cache-Control", "no-store").json(discoveryIndex(data));
 });
 core.get(
   ["/modules/:slug", "/modules/:slug/index.html"],
@@ -177,7 +150,7 @@ core.get(
           ? pricing(c)
           : path === "compare"
             ? compare(c, req.query as Record<string, string>)
-            : '<h1>About TariON Core</h1><p>TariON Core is a modular ERP product. Start with a single workflow, such as managing invoices, or explore how teams could connect sales, operations and finance through its business modules.</p><a class="btn" href="/software">Explore modules</a>';
+            : coreAbout;
     res.send(
       page(
         a

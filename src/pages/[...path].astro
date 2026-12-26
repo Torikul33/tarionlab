@@ -1,6 +1,16 @@
 ---
 import {pages,render} from '../site.ts'
 import {modulePages} from '../module-pages.ts'
-export function getStaticPaths(){return [...Object.keys(pages).map(path=>({params:{path:path||undefined}})),...modulePages().map(({path,html})=>({params:{path},props:{html}}))]}
+import {corePreviewPages} from '../core-preview-pages.ts'
+const arabicDraft=import.meta.env.DEV||process.env.TARION_ARABIC_DRAFT==='1'
+export function getStaticPaths(){const draft=import.meta.env.DEV||process.env.TARION_ARABIC_DRAFT==='1';return [...Object.keys(pages).map(path=>({params:{path:path||undefined}})),...[...modulePages(draft),...corePreviewPages(import.meta.env.BASE_URL,draft)].map(({path,html})=>({params:{path},props:{html}}))]}
+const base=import.meta.env.BASE_URL.replace(/\/?$/, '/')
+const path = Astro.params.path || ''
+const content = Astro.props.html ?? render(path,arabicDraft)
+// Core embeds root-relative links, including links inside its shadow DOM.
+const html = path === 'products/core' || path.startsWith('products/core/')
+  ? content.replace(/(\b(?:href|src|srcset|action)="|url\()\/(?!\/)/g, `$1${base}`)
+      .replaceAll('startsWith("/products/core/")', `startsWith("${base}products/core/")`)
+  : content
 ---
-<Fragment set:html={Astro.props.html??render(Astro.params.path||'')}/>
+<Fragment set:html={html}/>

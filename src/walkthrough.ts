@@ -1,12 +1,12 @@
-﻿const journeys:Record<string,string[][]>={
+const journeys:Record<string,string[][]>={
  Core:[
   ['Review the order','Order 1042','24 access points','The customer accepted the quote. Check the quantity against the purchase order.'],
   ['Check deliveries','Partial delivery','16 of 24 received','The first shipment arrived on Tuesday. Eight units are still with the supplier.'],
   ['Update the customer','Next update','Tomorrow at 3 PM','The buyer will confirm the remaining shipment. Sales can share the quantity received and the next call time.']],
  Synapse:[
-  ['Choose meeting notes','Project kickoff','3 discussion points','“Deliver on Friday. Mina will send the drawings. Can we visit the site next week?”'],
-  ['Review the AI summary','Suggested summary','1 open question','Delivery is set for Friday. Mina will send the drawings. The site visit still needs a date.'],
-  ['Check the action list','Draft for review','Send drawings','Mina owns this task. Leave the due date blank until she confirms it. Keep the site visit under open questions.']],
+  ['Start dictation','Windows shortcut','Draft a reply','Place the cursor in an email and start dictation with a keyboard shortcut.'],
+  ['Speak naturally','Spoken words','Your message','Hi Mina um thanks for the drawings can we visit the site on Friday morning'],
+  ['Review the draft','Professional mode','Ready to review','Hi Mina, thanks for the drawings. Can we visit the site on Friday morning?']],
  Life:[
   ['Check the calendar','School holidays','10–17 April','The family plans to travel on 12 April. Check the dates against the school calendar.'],
   ['Review renewals','Family records','Passport expires 9 April','One passport expires before departure. Add a renewal appointment to the family plan.'],

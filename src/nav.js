@@ -38,6 +38,21 @@ hamb.onclick=()=>hamb.setAttribute('aria-expanded',String(bar.classList.toggle('
 document.addEventListener('click',e=>{if(!e.target.closest('header'))close()})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){menus.find(m=>m.open)?.querySelector('summary').focus();close()}})
 $('#find').addEventListener('click',close)
+window.addEventListener('pagereveal',event=>{
+ const transition=event.viewTransition
+ if(!transition)return
+ const isProducts=url=>url&&/\/products(?:\/index\.html)?\/?$/.test(new URL(url,location.href).pathname)
+ const from=window.navigation?.activation?.from?.url
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||(!isProducts(location.href)&&!isProducts(from))){
+  transition.ready.catch(error=>{if(error.name!=='AbortError')throw error})
+  transition.skipTransition()
+  return
+ }
+ const root=document.documentElement
+ root.setAttribute('data-products-transition','')
+ const clear=()=>root.removeAttribute('data-products-transition')
+ transition.finished.then(clear,clear)
+})
 const list=$('.check')
 if(list){
  $('#printGuide').onclick=()=>window.print()

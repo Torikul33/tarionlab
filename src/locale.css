@@ -1,0 +1,18 @@
+.language-switch{display:flex;align-items:center;white-space:nowrap;font-size:13px;font-weight:600}
+.language-switch label{position:absolute;clip-path:inset(50%);width:1px;height:1px;margin:0;overflow:hidden}
+.language-switch select{width:auto;margin:0;padding:6px;font:inherit;color:inherit;background:transparent;border:1px solid #b9c9e2;border-radius:8px;cursor:pointer}
+.locale-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+.locale-footer .locale-location{width:auto;margin:0;color:inherit}
+.locale-footer .language-switch:before{content:'';height:16px;border-inline-start:1px solid #b9c9e2;margin-inline-end:8px}
+.language-notice{margin:0;padding:10px 6%;max-width:none;text-align:center;background:#fff4d6;color:#604300;font-size:14px}
+[dir=rtl] body{font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+[dir=rtl] :is(h1,h2,h3,small){letter-spacing:normal}
+[dir=rtl] small:before{margin-right:0;margin-left:12px}
+[dir=rtl] .fly summary:after{margin-left:0;margin-right:7px}
+[dir=rtl] .signature{margin-right:0;margin-left:auto}
+[dir=rtl] .card span{float:left}
+[dir=rtl] :is(input[type=email],input[type=url]){direction:ltr;text-align:left}
+[dir=rtl] :is(.stages button,.hint){text-align:right}
+[dir=rtl] .stages [aria-pressed=true]{box-shadow:inset -4px 0 var(--tone)}
+@media(max-width:900px){[dir=rtl] #hamb{margin-left:0;margin-right:auto}}
+@media(max-width:600px){header .language-switch{font-size:12px}}

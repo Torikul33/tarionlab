@@ -10,6 +10,8 @@ process.env.CORE_ADMIN_HASH = process.env.CORE_EDITOR_HASH =
   "test." + scryptSync(pw, "test", 64).toString("hex");
 const { app } = await import("./server.ts");
 const { catalog, migrate } = await import("./db.ts");
+const { search } = await import("./browse.ts");
+const { badge, publicStatuses, publicSuiteDescription } = await import("./view.ts");
 await migrate();
 const server = app.listen(0, "127.0.0.1");
 await new Promise((r) => server.once("listening", r));
@@ -25,6 +27,21 @@ try {
   tab.on("pageerror", (e) => errors.push(e.message));
   const c = await catalog();
   assert.equal(c.applications.length, 31);
+  const statusesCatalog = {
+    ...c,
+    applications: ["Planned", "Coming Soon", "Beta"].map((status, i) => ({
+      ...c.applications[0],
+      id: "status-test-" + i,
+      status,
+    })),
+  };
+  assert.deepEqual(search(statusesCatalog, { status: "Coming Soon" }).map((a) => a.status), ["Planned", "Coming Soon"]);
+  assert.deepEqual(search(statusesCatalog, { status: "Planned" }).map((a) => a.status), ["Planned"]);
+  assert.deepEqual(search(statusesCatalog, { status: "Beta" }).map((a) => a.status), ["Beta"]);
+  assert.equal(publicStatuses.filter((status) => status === "Coming Soon").length, 1);
+  assert.equal(badge(statusesCatalog.applications[0]), "<small>Coming Soon</small>");
+  assert.equal(publicSuiteDescription("Planned package for finance teams."), "Package for finance teams. Coming soon.");
+  assert.equal(publicSuiteDescription("Custom package description."), "Custom package description.");
   assert.equal(c.applications.find((a) => a.slug === "ai")?.name, "NEXA AI");
   assert.equal(c.industries.length, 15);
   assert.equal(new Set(c.modules.map((m) => m.description)).size, 267);
@@ -40,7 +57,7 @@ try {
   assert.equal(c.suites.length, 6);
   const map = await (await fetch(originURL + "/sitemap.xml")).text();
   const urls = [...map.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(urls.length, 91);
+  assert.equal(urls.length, 92);
   assert.equal(new Set(urls).size, urls.length);
   assert(!map.includes("/admin"));
   assert.equal(
@@ -115,7 +132,7 @@ try {
   }
   await tab.fill("dialog input", "Flow");
   assert.deepEqual(await tab.locator("dialog a:visible").allTextContents(), [
-    "TariON Flow · Business email",
+    "TariON Flow · Email Management",
   ]);
   for (const [term, path] of [
     ["How do I track stock in multiple warehouses?", "/modules/inventory/"],
@@ -151,8 +168,10 @@ try {
   );
   await tab.goto(root + "/solutions", { waitUntil: "domcontentloaded" });
   assert.equal(await tab.locator("#core-panel .trio article").count(), 15);
-  await tab.goto(root + "/index.html", { waitUntil: "domcontentloaded" });
-  await tab.click('a[href="#business-modules"]');
+  await tab.goto(root + "/index.html#business-modules", {
+    waitUntil: "domcontentloaded",
+  });
+  assert.equal(await tab.locator("#business-modules").count(), 1);
 
   assert.equal(await tab.locator(".architecture").count(), 0);
   assert.equal(await tab.locator(".sector-list a").count(), 15);
@@ -258,7 +277,7 @@ try {
   assert.equal(await tab.locator("#catalog article:visible").count(), 3);
   await tab.selectOption("[name=status]", "Beta");
   await tab.locator("#empty").waitFor();
-  await tab.selectOption("[name=status]", "Planned");
+  await tab.selectOption("[name=status]", "Coming Soon");
   await tab.click("[name=featured]");
   assert.equal(await tab.locator("#catalog article:visible").count(), 1);
   await tab.click("#catalog article:visible .link");
