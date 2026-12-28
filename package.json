@@ -9,5 +9,5 @@
     "build:pages": "node pages/build.ts",
     "test:pages": "node pages/check.ts"
   },
-  "dependencies": {"astro":"^6.0.0"}
+  "dependencies": {"astro":"^7.4.7"}
 }
